@@ -1,0 +1,49 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidImage() {
+      return request.resource.size < 5 * 1024 * 1024 &&
+             request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    function isValidAudio() {
+      return request.resource.size < 10 * 1024 * 1024 &&
+             request.resource.contentType.matches('audio/(mp4|m4a|aac|ogg|mpeg)');
+    }
+
+    // Profile gallery photos (owner writes, authenticated adults read)
+    match /users/{userId}/photos/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(userId) && isValidImage();
+      allow delete: if isOwner(userId);
+    }
+
+    // Match chat photos & voice notes (restricted to participants matching uidA_uidB)
+    match /matches/{matchId}/media/{fileName} {
+      allow read: if isSignedIn() &&
+                     (matchId.matches('^' + request.auth.uid + '_.*') ||
+                      matchId.matches('.*_' + request.auth.uid + '$'));
+      allow write: if isSignedIn() &&
+                      (matchId.matches('^' + request.auth.uid + '_.*') ||
+                       matchId.matches('.*_' + request.auth.uid + '$')) &&
+                      (isValidImage() || isValidAudio());
+      allow delete: if isSignedIn() &&
+                       (matchId.matches('^' + request.auth.uid + '_.*') ||
+                        matchId.matches('.*_' + request.auth.uid + '$'));
+    }
+
+    // Default deny everything else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

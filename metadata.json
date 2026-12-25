@@ -1,0 +1,6 @@
+{
+  "name": "Nexora",
+  "description": "Meet closer. Connect deeper. A proximity-based adult dating and social discovery app with real-time matching, messaging, safety controls, and Firebase cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

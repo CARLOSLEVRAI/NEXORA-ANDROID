@@ -1,0 +1,194 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private account, age verification, consent, and notification preferences. Owner-only read/write.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID." },
+        "email": { "type": "string", "description": "Optional account email." },
+        "ageVerified": { "type": "boolean", "description": "Mandatory 18+ confirmation." },
+        "birthYear": { "type": "integer", "description": "Optional birth year (adult only)." },
+        "termsAccepted": { "type": "boolean", "description": "Accepted Terms of Service." },
+        "privacyAccepted": { "type": "boolean", "description": "Accepted Privacy Policy." },
+        "notifyMessages": { "type": "boolean", "description": "Push preference for messages." },
+        "notifyMatches": { "type": "boolean", "description": "Push preference for matches." },
+        "notifyLikes": { "type": "boolean", "description": "Push preference for likes." },
+        "notifySecurity": { "type": "boolean", "description": "Push preference for account alerts." },
+        "readReceiptsEnabled": { "type": "boolean", "description": "Read receipts toggle." },
+        "darkThemeEnabled": { "type": "boolean", "description": "Dark theme preference." },
+        "onboardingCompleted": { "type": "boolean", "description": "Completed initial profile setup." },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"], "description": "Moderation account status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "ageVerified", "termsAccepted", "privacyAccepted", "notifyMessages", "notifyMatches", "notifyLikes", "notifySecurity", "readReceiptsEnabled", "darkThemeEnabled", "onboardingCompleted", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public discovery card with user-controlled visibility and rounded approximate location only.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "age": { "type": "integer", "description": "Adult age 18-120." },
+        "gender": { "type": "string", "enum": ["MAN", "WOMAN"] },
+        "lookingFor": { "type": "string", "enum": ["MEN", "WOMEN", "BOTH"] },
+        "bio": { "type": "string" },
+        "interests": { "type": "array" },
+        "intention": { "type": "string", "enum": ["RELATIONSHIP", "DATING", "FRIENDS", "CASUAL", "UNSURE"] },
+        "languages": { "type": "array" },
+        "city": { "type": "string" },
+        "approxLat": { "type": "number", "description": "Rounded to 0.05 deg grid (~5.5km). Never exact GPS." },
+        "approxLng": { "type": "number", "description": "Rounded to 0.05 deg grid (~5.5km). Never exact GPS." },
+        "hasLocation": { "type": "boolean" },
+        "showDistance": { "type": "boolean" },
+        "showOnlineStatus": { "type": "boolean" },
+        "showAge": { "type": "boolean" },
+        "showCity": { "type": "boolean" },
+        "discoverable": { "type": "boolean" },
+        "photoUrls": { "type": "array" },
+        "verified": { "type": "boolean", "description": "System/admin-controlled verification badge." },
+        "suspended": { "type": "boolean", "description": "Admin-controlled suspension flag." },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "age", "gender", "lookingFor", "bio", "interests", "intention", "languages", "city", "approxLat", "approxLng", "hasLocation", "showDistance", "showOnlineStatus", "showAge", "showCity", "discoverable", "photoUrls", "verified", "suspended", "createdAt", "updatedAt"]
+    },
+    "LikeRecord": {
+      "title": "LikeRecord",
+      "description": "Directed like or pass between two users (doc ID: fromUid_toUid).",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string" },
+        "toUid": { "type": "string" },
+        "action": { "type": "string", "enum": ["LIKE", "PASS"] },
+        "fromDisplayName": { "type": "string" },
+        "fromPhotoUrl": { "type": "string" },
+        "fromAge": { "type": "integer" },
+        "fromCity": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "toUid", "action", "fromDisplayName", "fromAge", "createdAt", "updatedAt"]
+    },
+    "FavoriteRecord": {
+      "title": "FavoriteRecord",
+      "description": "User's favorited profiles.",
+      "type": "object",
+      "properties": {
+        "targetUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "age": { "type": "integer" },
+        "city": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUid", "displayName", "age", "createdAt"]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "Mutual match connecting two users (doc ID: sorted uidA_uidB).",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array" },
+        "userAId": { "type": "string" },
+        "userBId": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "UNMATCHED"] },
+        "lastMessageText": { "type": "string" },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "unreadCountA": { "type": "integer" },
+        "unreadCountB": { "type": "integer" },
+        "typingA": { "type": "boolean" },
+        "typingB": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberUids", "userAId", "userBId", "status", "lastMessageText", "lastMessageSenderId", "unreadCountA", "unreadCountB", "typingA", "typingB", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside a mutual match conversation with denormalized memberUids.",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "type": { "type": "string", "enum": ["TEXT", "PHOTO", "VOICE"] },
+        "text": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "voiceDurationSec": { "type": "integer" },
+        "deliveryStatus": { "type": "string", "enum": ["SENT", "READ"] },
+        "deleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["matchId", "senderId", "memberUids", "type", "text", "deliveryStatus", "deleted", "createdAt", "updatedAt"]
+    },
+    "BlockRecord": {
+      "title": "BlockRecord",
+      "description": "User-level block record.",
+      "type": "object",
+      "properties": {
+        "blockedUid": { "type": "string" },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockedUid", "reason", "createdAt"]
+    },
+    "ReportRecord": {
+      "title": "ReportRecord",
+      "description": "Safety report submitted for moderation review.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["PROFILE", "MESSAGE", "IMAGE"] },
+        "targetRefId": { "type": "string" },
+        "reason": { "type": "string", "enum": ["SPAM", "HARASSMENT", "MINOR_CONCERN", "FAKE_ACCOUNT", "INAPPROPRIATE_MEDIA", "NON_CONSENSUAL", "OTHER"] },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "REVIEWED", "ACTION_TAKEN", "DISMISSED"] },
+        "moderatorNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetUid", "targetType", "reason", "details", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user settings, age verification, consents, and moderation status."
+    },
+    "/users/{userId}/favorites/{targetUid}": {
+      "schema": { "$ref": "#/entities/FavoriteRecord" },
+      "description": "Profiles favorited by the user."
+    },
+    "/users/{userId}/blocks/{blockedUid}": {
+      "schema": { "$ref": "#/entities/BlockRecord" },
+      "description": "Users blocked by the user."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Non-PII discovery profiles with approximate rounded coordinates."
+    },
+    "/likes/{likeId}": {
+      "schema": { "$ref": "#/entities/LikeRecord" },
+      "description": "Likes and passes between users."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/Match" },
+      "description": "Mutual matches between two users."
+    },
+    "/matches/{matchId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time messages inside a match conversation."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ReportRecord" },
+      "description": "Safety reports for moderator review."
+    }
+  }
+}
